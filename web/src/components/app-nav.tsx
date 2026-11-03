@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 
 const ITENS = [
   { href: "/imprimir", label: "Imprimir" },
+  { href: "/lista", label: "Lista" },
   { href: "/validades", label: "Validades" },
   { href: "/produtos", label: "Cadastro" },
 ];

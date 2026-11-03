@@ -64,6 +64,15 @@ export function formatarDataISO(data: Date): string {
 }
 
 /**
+ * Soma dias a uma data ISO, devolvendo ISO — usado na tela de Lista, onde
+ * cada linha guarda "dias" (não uma data absoluta) para a validade inteira
+ * do lote recalcular quando a data de manipulação compartilhada muda.
+ */
+export function somarDias(dataISO: string, dias: number): string {
+  return formatarDataISO(somarDiasUTC(parseDataISO(dataISO), dias));
+}
+
+/**
  * Modos de conservação que o item aceita, na ordem em que aparecem na UI.
  * Só retorna modos com prazo configurado — a UI nunca oferece um modo sem
  * prazo, e um item sem nenhum modo não aparece na tela Imprimir.

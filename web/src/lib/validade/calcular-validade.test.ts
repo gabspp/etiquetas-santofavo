@@ -4,6 +4,7 @@ import {
   formatarDataISO,
   modosDisponiveis,
   parseDataISO,
+  somarDias,
   temPrazoAbertura,
   ValidadeError,
   type PrazosConservacao,
@@ -117,5 +118,19 @@ describe("temPrazoAbertura", () => {
 describe("parseDataISO / formatarDataISO", () => {
   it("faz ida e volta sem deslocar o dia", () => {
     expect(formatarDataISO(parseDataISO("2026-08-13"))).toBe("2026-08-13");
+  });
+});
+
+describe("somarDias", () => {
+  it("soma dias a uma data ISO sem deslocar fuso", () => {
+    expect(somarDias("2026-01-01", 7)).toBe("2026-01-08");
+  });
+
+  it("vira mês e ano corretamente", () => {
+    expect(somarDias("2026-12-28", 7)).toBe("2027-01-04");
+  });
+
+  it("com 0 dias devolve a mesma data", () => {
+    expect(somarDias("2026-03-05", 0)).toBe("2026-03-05");
   });
 });
