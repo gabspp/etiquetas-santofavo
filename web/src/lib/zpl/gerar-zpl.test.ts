@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FORMATO,
   FORMATO_50x30,
+  FORMATO_50x40,
   FORMATO_60x40,
   comQuantidade,
   conteudoLargura,
@@ -152,6 +153,7 @@ describe("quebrarNome", () => {
 
   it.each([
     ["50x30", FORMATO_50x30],
+    ["50x40", FORMATO_50x40],
     ["60x40", FORMATO_60x40],
   ])("%s: nunca devolve mais linhas que maxLinhas", (_nome, formato) => {
     expect(quebrarNome(longo, formato).length).toBeLessThanOrEqual(formato.produto.maxLinhas);
@@ -208,11 +210,11 @@ describe("comQuantidade", () => {
 });
 
 describe("formatos de etiqueta", () => {
-  it("o formato em uso é o rolo de 50 × 30 mm", () => {
-    expect(FORMATO).toBe(FORMATO_50x30);
+  it("o formato em uso é o rolo de 50 × 40 mm", () => {
+    expect(FORMATO).toBe(FORMATO_50x40);
     const zpl = gerarZPL(base);
     expect(zpl).toContain("^PW400");
-    expect(zpl).toContain("^LL240");
+    expect(zpl).toContain("^LL320");
   });
 
   it("gera o ZPL no formato 60 × 40 quando o perfil é passado explicitamente", () => {
@@ -224,6 +226,7 @@ describe("formatos de etiqueta", () => {
 
   it.each([
     ["50x30", FORMATO_50x30],
+    ["50x40", FORMATO_50x40],
     ["60x40", FORMATO_60x40],
   ])("%s: ^PW/^LL correspondem aos milímetros do rolo a 203 dpi", (_nome, formato) => {
     expect(formato.pw).toBe(formato.larguraMm * 8);
@@ -246,6 +249,7 @@ describe("formatos de etiqueta", () => {
 
   for (const [nomeFormato, formato] of [
     ["50x30", FORMATO_50x30],
+    ["50x40", FORMATO_50x40],
     ["60x40", FORMATO_60x40],
   ] as Array<[string, FormatoEtiqueta]>) {
     for (const [nomeCaso, snapshot] of casos) {
@@ -257,6 +261,7 @@ describe("formatos de etiqueta", () => {
 
   it.each([
     ["50x30", FORMATO_50x30],
+    ["50x40", FORMATO_50x40],
     ["60x40", FORMATO_60x40],
   ])("%s: o nome do produto nunca passa do divisor", (_nome, formato) => {
     const nome = "Ganache de chocolate meio amargo 70% com flor de sal artesanal";
@@ -305,6 +310,7 @@ describe("formatos de etiqueta", () => {
 
   it.each([
     ["50x30", FORMATO_50x30],
+    ["50x40", FORMATO_50x40],
     ["60x40", FORMATO_60x40],
   ])("%s: o corpo escolhido nunca fica abaixo do mínimo nem acima do preferido", (_nome, formato) => {
     for (const nome of [

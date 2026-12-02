@@ -123,11 +123,47 @@ export const FORMATO_50x30: FormatoEtiqueta = {
 };
 
 /**
+ * Rolo de 50 × 40 mm — largura igual ao 50×30, altura igual ao 60×40.
+ * Em vez de tunar do zero, aproveita o que já foi validado em impressão real
+ * nos outros dois: posições verticais (y, divisor, linhas, validade) vêm do
+ * 60×40 (mesma altura, 320 dots — não precisam recalcular), e tamanhos de
+ * fonte/largura (margem, boxLargura, corpos) vêm do 50×30 (mesma largura,
+ * 400 dots — já provado que cabem nos 246 dots de conteúdo). O resultado é
+ * seguro por construção (nenhum dos dois eixos passa de onde já foi
+ * testado), mas fica com mais respiro vertical que o ideal — ajustar depois
+ * de ver a impressão real caso valha apertar.
+ */
+export const FORMATO_50x40: FormatoEtiqueta = {
+  nome: "50x40",
+  larguraMm: 50,
+  alturaMm: 40,
+  pw: 50 * DOTS_POR_MM, // 400
+  ll: 40 * DOTS_POR_MM, // 320
+  margem: 12, // 50x30
+  boxLargura: 130, // 50x30
+  header: { y: 10, fonte: 14 }, // y: 60x40 · fonte: 50x30
+  produto: { y: 34, fonte: 26, fonteMin: 20, maxLinhas: 2, espacoLinhas: 2 }, // y: 60x40 · resto: 50x30
+  divisor: { y: 124 }, // 60x40
+  linhas: { ys: [138, 198, 258], rotuloFonte: 13, valorFonte: 20, valorOffset: 16 }, // ys: 60x40 · fontes/offset: 50x30
+  validade: {
+    rotuloY: 34, // 60x40
+    rotuloFonte: 16, // 50x30
+    diaMesY: 120, // 60x40
+    diaMesAltura: 48, // 50x30
+    diaMesLargura: 38, // 50x30
+    anoY: 200, // 60x40
+    anoAltura: 38, // 50x30
+    anoLargura: 32, // 50x30
+  },
+};
+
+/**
  * Formato em uso. ⬅ Trocar esta linha (e só ela) ao mudar de rolo:
- * `FORMATO_60x40` quando o consumível de 60 × 40 mm voltar.
+ * `FORMATO_60x40` quando o consumível de 60 × 40 mm voltar,
+ * `FORMATO_50x30` ou `FORMATO_50x40` conforme o rolo de 50mm de largura.
  * O preview na tela lê o mesmo perfil, então acompanha sozinho.
  */
-export const FORMATO: FormatoEtiqueta = FORMATO_50x30;
+export const FORMATO: FormatoEtiqueta = FORMATO_50x40;
 
 /** Faixa livre à esquerda do bloco de validade, descontadas as margens. */
 export function conteudoLargura(formato: FormatoEtiqueta): number {
