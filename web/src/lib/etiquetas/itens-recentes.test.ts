@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { selecionarItensRecentes, type HistoricoLivreLinha } from "./itens-recentes";
+import type { ItemCatalogo } from "@/types/models";
+import {
+  modoDoTextoConservacao,
+  removerJaCatalogados,
+  selecionarItensRecentes,
+  type HistoricoLivreLinha,
+  type ItemRecente,
+} from "./itens-recentes";
+
+function itemCatalogo(nome: string): ItemCatalogo {
+  return {
+    origem: "product",
+    id: nome,
+    nome,
+    grupo: null,
+    dias_ambiente: 30,
+    dias_refrigerado: null,
+    dias_congelado: null,
+    dias_apos_abertura: null,
+  };
+}
+
+function itemRecente(parcial: Partial<ItemRecente>): ItemRecente {
+  return { nome: "Brigadeiro Gourmet", conservacao: "Congelado -18 °C", dias: 30, ...parcial };
+}
 
 function linha(parcial: Partial<HistoricoLivreLinha>): HistoricoLivreLinha {
   return {
@@ -52,5 +76,38 @@ describe("selecionarItensRecentes", () => {
       linha({ nome_livre: "Brigadeiro", impressa_em: "2026-01-15T00:00:00Z" }),
     ];
     expect(selecionarItensRecentes(linhas).map((i) => i.nome)).toEqual(["Beijinho", "Brigadeiro"]);
+  });
+});
+
+describe("modoDoTextoConservacao", () => {
+  it("casa um texto que bate exatamente com um MODO_LABEL", () => {
+    expect(modoDoTextoConservacao("Congelado -18 °C")).toBe("congelado");
+    expect(modoDoTextoConservacao("Refrigerado 0–4 °C")).toBe("refrigerado");
+    expect(modoDoTextoConservacao("Temperatura ambiente")).toBe("ambiente");
+  });
+
+  it("retorna null para texto histórico livre sem correspondência exata", () => {
+    expect(modoDoTextoConservacao("congelada")).toBeNull();
+    expect(modoDoTextoConservacao("-18 freezer")).toBeNull();
+  });
+});
+
+describe("removerJaCatalogados", () => {
+  it("remove um item recente cujo nome já existe no catálogo (case-insensitive)", () => {
+    const recentes = [itemRecente({ nome: "Brigadeiro Gourmet" })];
+    const catalogo = [itemCatalogo("brigadeiro gourmet")];
+    expect(removerJaCatalogados(recentes, catalogo)).toEqual([]);
+  });
+
+  it("mantém itens recentes sem correspondência no catálogo", () => {
+    const recentes = [itemRecente({ nome: "Beijinho" })];
+    const catalogo = [itemCatalogo("Brigadeiro Gourmet")];
+    expect(removerJaCatalogados(recentes, catalogo)).toEqual(recentes);
+  });
+
+  it("não quebra com listas vazias de um lado ou do outro", () => {
+    expect(removerJaCatalogados([], [itemCatalogo("Brigadeiro")])).toEqual([]);
+    const recentes = [itemRecente({ nome: "Beijinho" })];
+    expect(removerJaCatalogados(recentes, [])).toEqual(recentes);
   });
 });

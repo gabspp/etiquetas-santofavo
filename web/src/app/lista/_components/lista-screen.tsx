@@ -15,16 +15,15 @@ import {
   somarDias,
 } from "@/lib/validade/calcular-validade";
 import type { QuantidadeValores } from "@/lib/zpl/gerar-zpl";
-import type { ItemRecente } from "@/lib/etiquetas/itens-recentes";
+import { modoDoTextoConservacao, type ItemRecente } from "@/lib/etiquetas/itens-recentes";
 import type { ItemCatalogo, Responsavel } from "@/types/models";
 import { AppNav } from "@/components/app-nav";
 import { ResponsavelPicker } from "@/components/responsavel-picker";
 import { registrarEtiqueta, registrarEtiquetaLivre } from "@/app/imprimir/actions";
-import { FonteItem } from "./fonte-item";
+import { FonteItem } from "@/app/imprimir/_components/fonte-item";
 import { LinhaForm } from "./linha-form";
 import { FilaTabela } from "./fila-tabela";
 import {
-  modoDoTextoConservacao,
   novaChave,
   type LinhaFila,
   type Rascunho,
@@ -85,8 +84,8 @@ export function ListaScreen({ itens, responsaveis, itensRecentes, lojaCodigo }: 
     });
   }
 
-  function iniciarNovoLivre() {
-    setRascunho({ tipo: "livre", nome: "", modo: null, dias: null, copias: 1, conservacaoHistorica: null });
+  function iniciarNovoLivre(nomeInicial: string = "") {
+    setRascunho({ tipo: "livre", nome: nomeInicial, modo: null, dias: null, copias: 1, conservacaoHistorica: null });
   }
 
   function adicionarALista() {

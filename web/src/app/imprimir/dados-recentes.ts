@@ -3,11 +3,11 @@ import type { Database } from "@/types/database";
 import { selecionarItensRecentes, type ItemRecente } from "@/lib/etiquetas/itens-recentes";
 
 /**
- * "Itens recentes" pro modo Lista: puxa o histórico de etiquetas impressas
- * fora do catálogo (nome_livre) desta loja — RLS já escopa por loja_id,
- * igual aos outros selects deste app, sem filtro manual aqui. Exclui
- * etiquetas canceladas (fila_impressao falhou) — não é um "última vez que
- * imprimi de verdade" confiável pra sugerir de novo.
+ * "Itens recentes" — histórico de etiquetas impressas fora do catálogo
+ * (nome_livre) desta loja, compartilhado entre /imprimir e /lista. RLS já
+ * escopa por loja_id, igual aos outros selects deste app, sem filtro manual
+ * aqui. Exclui etiquetas canceladas (fila_impressao falhou) — não é um
+ * "última vez que imprimi de verdade" confiável pra sugerir de novo.
  */
 export async function buscarItensRecentes(
   supabase: SupabaseClient<Database>,

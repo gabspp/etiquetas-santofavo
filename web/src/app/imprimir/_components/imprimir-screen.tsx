@@ -11,6 +11,7 @@ import {
   MODO_LABEL,
   modosDisponiveis,
   parseDataISO,
+  somarDias,
   temPrazoAbertura,
   TIPO_EVENTO_LABEL,
   type ModoConservacao,
@@ -21,13 +22,15 @@ import {
   type EtiquetaSnapshot,
   type QuantidadeValores,
 } from "@/lib/zpl/gerar-zpl";
+import { modoDoTextoConservacao, type ItemRecente } from "@/lib/etiquetas/itens-recentes";
 import { registrarEtiqueta, registrarEtiquetaLivre } from "../actions";
-import { ProductPicker } from "./product-picker";
+import { FonteItem } from "./fonte-item";
 import { ConservacaoPicker } from "./conservacao-picker";
 import { AberturaToggle } from "./abertura-toggle";
 import { ItemLivreCampos, type ItemLivreValores } from "./item-livre-campos";
 import { QuantidadeCampo } from "./quantidade-campo";
 import { QtyStepper } from "./qty-stepper";
+import { DiasRapidos } from "./dias-rapidos";
 import { ResponsavelPicker } from "@/components/responsavel-picker";
 import { LabelPreview } from "./label-preview";
 import { PrintButton } from "./print-button";
@@ -40,7 +43,7 @@ function hojeISO(): string {
 }
 
 function itemLivreVazio(): ItemLivreValores {
-  return { nome: "", conservacao: "", aberto: false, dataEvento: hojeISO(), validade: "" };
+  return { nome: "", modo: null, aberto: false, dataEvento: hojeISO(), validade: "" };
 }
 
 function quantidadeVazia(): QuantidadeValores {
@@ -59,10 +62,11 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 type ImprimirScreenProps = {
   itens: ItemCatalogo[];
   responsaveis: Responsavel[];
+  itensRecentes: ItemRecente[];
   lojaCodigo: string;
 };
 
-export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScreenProps) {
+export function ImprimirScreen({ itens, responsaveis, itensRecentes, lojaCodigo }: ImprimirScreenProps) {
   const [item, setItem] = useState<ItemCatalogo | null>(null);
   const [livre, setLivre] = useState(false);
   const [livreValores, setLivreValores] = useState<ItemLivreValores>(itemLivreVazio);
@@ -97,10 +101,30 @@ export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScre
     setSucesso(null);
   }
 
-  function abrirItemLivre() {
+  function abrirItemLivre(nomeInicial: string = "") {
     setItem(null);
     setLivre(true);
-    setLivreValores(itemLivreVazio());
+    setLivreValores({ ...itemLivreVazio(), nome: nomeInicial });
+    setQuantidade(quantidadeVazia());
+    setErro(null);
+    setSucesso(null);
+  }
+
+  // Item recente (histórico de impressões livres) — pré-preenche o
+  // formulário livre com o que foi usado da última vez; a conservação só é
+  // pré-selecionada quando o texto histórico bate exatamente com um dos
+  // três modos (ver modoDoTextoConservacao), senão fica em aberto pra
+  // escolher. Mesmo padrão da tela Lista (iniciarRecente).
+  function escolherRecente(recente: ItemRecente) {
+    setItem(null);
+    setLivre(true);
+    setLivreValores({
+      nome: recente.nome,
+      modo: modoDoTextoConservacao(recente.conservacao),
+      aberto: false,
+      dataEvento: hojeISO(),
+      validade: somarDias(hojeISO(), recente.dias),
+    });
     setQuantidade(quantidadeVazia());
     setErro(null);
     setSucesso(null);
@@ -145,12 +169,12 @@ export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScre
 
   const previewSnapshot: EtiquetaSnapshot | null = useMemo(() => {
     if (livre) {
-      if (!livreValores.nome.trim() || !livreValores.conservacao.trim() || !livreValores.validade) {
+      if (!livreValores.nome.trim() || !livreValores.modo || !livreValores.validade) {
         return null;
       }
       return {
         produtoNome: comQuantidade(livreValores.nome, quantidade),
-        conservacao: livreValores.conservacao,
+        conservacao: MODO_LABEL[livreValores.modo],
         tipoEvento: TIPO_EVENTO_LABEL[livreValores.aberto ? "abertura" : "manipulacao"],
         dataEvento: livreValores.dataEvento,
         dataValidade: livreValores.validade,
@@ -184,10 +208,10 @@ export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScre
     try {
       // O server action registra a etiqueta e enfileira o ZPL — o agente
       // de impressão da loja despacha para a impressora térmica.
-      if (livre) {
+      if (livre && livreValores.modo) {
         await registrarEtiquetaLivre({
           nome: livreValores.nome,
-          conservacao: livreValores.conservacao,
+          conservacao: MODO_LABEL[livreValores.modo],
           tipoEvento: livreValores.aberto ? "abertura" : "manipulacao",
           dataEvento: livreValores.dataEvento,
           dataValidade: livreValores.validade,
@@ -253,7 +277,13 @@ export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScre
         )}
 
         {!emAndamento ? (
-          <ProductPicker itens={itens} onSelecionar={selecionarItem} onItemLivre={abrirItemLivre} />
+          <FonteItem
+            itens={itens}
+            itensRecentes={itensRecentes}
+            onEscolherCatalogo={selecionarItem}
+            onEscolherRecente={escolherRecente}
+            onNovoLivre={abrirItemLivre}
+          />
         ) : (
           <div className="flex flex-col gap-6">
             {/* Item selecionado / item livre */}
@@ -328,6 +358,11 @@ export function ImprimirScreen({ itens, responsaveis, lojaCodigo }: ImprimirScre
                             min={dataEvento}
                             onChange={(e) => setValidadeManual(e.target.value)}
                             className="w-full rounded-md border border-rule-soft bg-bg-card px-3 py-2.5 text-base text-ink focus:outline-none focus:border-ink"
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <DiasRapidos
+                            onEscolher={(dias) => setValidadeManual(somarDias(dataEvento, dias))}
                           />
                         </div>
                       </div>

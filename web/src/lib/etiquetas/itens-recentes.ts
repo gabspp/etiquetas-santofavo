@@ -1,4 +1,5 @@
-import { parseDataISO } from "@/lib/validade/calcular-validade";
+import { MODO_LABEL, parseDataISO, type ModoConservacao } from "@/lib/validade/calcular-validade";
+import type { ItemCatalogo } from "@/types/models";
 
 /**
  * Uma linha de `etiquetas` com `nome_livre` preenchido — item impresso fora
@@ -56,4 +57,29 @@ export function selecionarItensRecentes(
 function diasEntre(dataBaseISO: string, dataValidadeISO: string): number {
   const ms = parseDataISO(dataValidadeISO).getTime() - parseDataISO(dataBaseISO).getTime();
   return Math.round(ms / 86_400_000);
+}
+
+/** Tenta casar o texto histórico de conservação com um dos três modos
+ * fixos — só acontece quando bate exatamente (ex.: alguém já imprimiu esse
+ * item pelas telas novas, que sempre gravam um dos três). */
+export function modoDoTextoConservacao(texto: string): ModoConservacao | null {
+  const par = (Object.entries(MODO_LABEL) as [ModoConservacao, string][]).find(
+    ([, label]) => label === texto
+  );
+  return par ? par[0] : null;
+}
+
+/**
+ * Tira da sugestão de "itens recentes" qualquer nome que já exista no
+ * catálogo (comparação sem diferenciar maiúsculas/minúsculas) — uma vez que
+ * o insumo é cadastrado de verdade, a versão livre antiga deixa de fazer
+ * sentido como sugestão (o caminho de catálogo já calcula a validade
+ * sozinho, é estritamente melhor).
+ */
+export function removerJaCatalogados(
+  itensRecentes: ItemRecente[],
+  itensCatalogo: ItemCatalogo[]
+): ItemRecente[] {
+  const nomesCatalogo = new Set(itensCatalogo.map((i) => i.nome.trim().toLowerCase()));
+  return itensRecentes.filter((r) => !nomesCatalogo.has(r.nome.trim().toLowerCase()));
 }

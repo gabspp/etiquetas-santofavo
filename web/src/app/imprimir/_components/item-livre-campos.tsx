@@ -1,17 +1,20 @@
 "use client";
 
-// NOVO: campos de um item fora do catálogo (products/recipes). Sem prazo
-// cadastrado pra calcular nada — nome, conservação e validade são sempre
-// digitados/ajustados à mão.
+// Campos de um item fora do catálogo (products/recipes). Sem prazo
+// cadastrado pra calcular nada — nome e validade são digitados/ajustados à
+// mão; conservação usa os mesmos três modos fixos do resto do app (não é
+// mais texto livre — isso é o que deixa o histórico de "itens recentes"
+// confiável: antes "congelada"/"-18 freezer"/etc nunca batiam entre si).
 
-import { MODO_LABEL } from "@/lib/validade/calcular-validade";
+import { somarDias } from "@/lib/validade/calcular-validade";
+import type { ModoConservacao } from "@/lib/validade/calcular-validade";
 import { AberturaToggle } from "./abertura-toggle";
-
-const CONSERVACAO_ATALHOS = Object.values(MODO_LABEL);
+import { ModoConservacaoBotoes } from "./modo-conservacao-botoes";
+import { DiasRapidos } from "./dias-rapidos";
 
 export type ItemLivreValores = {
   nome: string;
-  conservacao: string;
+  modo: ModoConservacao | null;
   aberto: boolean;
   dataEvento: string;
   validade: string;
@@ -46,25 +49,7 @@ export function ItemLivreCampos({ valores, onChange }: ItemLivreCamposProps) {
 
       <div>
         <label className="block text-xs font-medium text-ink-soft mb-1.5">Conservação</label>
-        <input
-          type="text"
-          value={valores.conservacao}
-          onChange={(e) => set("conservacao", e.target.value)}
-          placeholder="ex: Temperatura ambiente"
-          className={`${inputCls} mb-2`}
-        />
-        <div className="flex flex-wrap gap-2">
-          {CONSERVACAO_ATALHOS.map((valor) => (
-            <button
-              key={valor}
-              type="button"
-              onClick={() => set("conservacao", valor)}
-              className="rounded-pill border border-rule-soft px-3 py-1.5 text-xs text-ink-soft hover:border-ink transition-colors"
-            >
-              {valor}
-            </button>
-          ))}
-        </div>
+        <ModoConservacaoBotoes selecionado={valores.modo} onSelecionar={(modo) => set("modo", modo)} />
       </div>
 
       <AberturaToggle aberto={valores.aberto} onChange={(aberto) => set("aberto", aberto)} />
@@ -92,6 +77,8 @@ export function ItemLivreCampos({ valores, onChange }: ItemLivreCamposProps) {
           />
         </div>
       </div>
+
+      <DiasRapidos onEscolher={(dias) => set("validade", somarDias(valores.dataEvento, dias))} />
     </div>
   );
 }

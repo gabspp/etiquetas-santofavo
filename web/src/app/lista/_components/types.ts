@@ -1,7 +1,6 @@
 import {
   calcularValidade,
   formatarDataISO,
-  MODO_LABEL,
   parseDataISO,
   somarDias,
   type ModoConservacao,
@@ -70,16 +69,6 @@ let proximaChave = 0;
 export function novaChave(): string {
   proximaChave += 1;
   return `linha-${Date.now()}-${proximaChave}`;
-}
-
-/** Tenta casar o texto histórico de conservação com um dos três modos
- * fixos — só acontece quando bate exatamente (ex.: alguém já imprimiu esse
- * item pela própria tela Lista antes, que sempre grava um dos três). */
-export function modoDoTextoConservacao(texto: string): ModoConservacao | null {
-  const par = (Object.entries(MODO_LABEL) as [ModoConservacao, string][]).find(
-    ([, label]) => label === texto
-  );
-  return par ? par[0] : null;
 }
 
 /** Validade prevista de uma linha (fila ou rascunho válido), a partir da

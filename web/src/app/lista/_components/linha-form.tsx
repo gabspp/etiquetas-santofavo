@@ -8,7 +8,6 @@
 // com o histórico de "itens recentes" de forma confiável.
 
 import {
-  MODO_LABEL,
   modosDisponiveis,
   type ModoConservacao,
   type PrazosConservacao,
@@ -16,6 +15,8 @@ import {
 import { formatarDataBR } from "@/lib/zpl/gerar-zpl";
 import { ConservacaoPicker } from "@/app/imprimir/_components/conservacao-picker";
 import { QtyStepper } from "@/app/imprimir/_components/qty-stepper";
+import { ModoConservacaoBotoes } from "@/app/imprimir/_components/modo-conservacao-botoes";
+import { DiasRapidos } from "@/app/imprimir/_components/dias-rapidos";
 import { validadePrevista, type Rascunho } from "./types";
 
 const DIAS_POR_MODO: Record<ModoConservacao, keyof PrazosConservacao> = {
@@ -23,8 +24,6 @@ const DIAS_POR_MODO: Record<ModoConservacao, keyof PrazosConservacao> = {
   refrigerado: "dias_refrigerado",
   congelado: "dias_congelado",
 };
-
-const MODOS_TODOS: ModoConservacao[] = ["ambiente", "refrigerado", "congelado"];
 
 const inputCls =
   "w-full rounded-md border border-rule-soft bg-bg-card px-3.5 py-3 text-base text-ink placeholder:text-ink-muted focus:outline-none focus:border-ink";
@@ -83,6 +82,9 @@ export function LinhaForm({ rascunho, dataEvento, onChange, onAdicionar, onCance
                 placeholder={String(rascunho.item[DIAS_POR_MODO[rascunho.modo]] ?? "")}
                 className={inputCls}
               />
+              <div className="mt-2">
+                <DiasRapidos onEscolher={(dias) => onChange({ ...rascunho, diasOverride: dias })} />
+              </div>
             </div>
           )}
         </>
@@ -107,25 +109,10 @@ export function LinhaForm({ rascunho, dataEvento, onChange, onAdicionar, onCance
             </p>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-2">
-            {MODOS_TODOS.map((modo) => {
-              const ativo = rascunho.modo === modo;
-              return (
-                <button
-                  key={modo}
-                  type="button"
-                  onClick={() => onChange({ ...rascunho, modo })}
-                  className={`flex-1 min-h-[52px] rounded-lg border px-4 py-2.5 text-base font-medium transition-[transform,border-color,background-color] focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 active:scale-[0.98] ${
-                    ativo
-                      ? "bg-ink text-bg border-ink"
-                      : "bg-bg text-ink border-rule-soft hover:border-ink"
-                  }`}
-                >
-                  {MODO_LABEL[modo]}
-                </button>
-              );
-            })}
-          </div>
+          <ModoConservacaoBotoes
+            selecionado={rascunho.modo}
+            onSelecionar={(modo) => onChange({ ...rascunho, modo })}
+          />
 
           <div>
             <label className="block text-xs font-medium text-ink-soft mb-1.5">Dias até vencer</label>
@@ -139,6 +126,9 @@ export function LinhaForm({ rascunho, dataEvento, onChange, onAdicionar, onCance
               placeholder="ex: 30"
               className={inputCls}
             />
+            <div className="mt-2">
+              <DiasRapidos onEscolher={(dias) => onChange({ ...rascunho, dias })} />
+            </div>
           </div>
         </>
       )}
