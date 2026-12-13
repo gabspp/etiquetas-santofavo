@@ -122,6 +122,34 @@ spooler do Windows com sucesso) — o problema está na impressora física
 agente. `Get-Printer -Name "<nome>"` no PowerShell mostra o status e a
 fila de impressão do Windows (`Get-PrintJob`) se quiser confirmar.
 
+### Fila do Windows emperrada (spooler travado)
+
+Caso real de 13/12/2026 (loja 26): fila do app marcando `impressa` normal,
+serviço rodando, nada de errado em lugar nenhum — mas nada saía da
+impressora. `Get-Printer -Name "Zebra" | select JobCount` mostrou **7**
+(devia ser 0: o RAW flui em ~1s). `Get-PrintJob -PrinterName "Zebra"`
+mostrou um job antigo ("Printer settings", de alguém mexendo nas
+propriedades da impressora pelo Windows) preso em `Printing` desde horas
+antes — e como a fila do Windows é FIFO, ele bloqueava tudo atrás, inclusive
+as etiquetas reais do agente.
+
+**Solução** (precisa de administrador):
+```powershell
+Stop-Service spooler -Force
+Remove-Item "$env:WINDIR\System32\spool\PRINTERS\*" -Force
+Start-Service spooler
+```
+Isso reinicia o spooler de impressão do Windows inteiro (afeta qualquer
+impressora do PC por uns 2 segundos, não só a Zebra) e limpa os arquivos de
+job travados que `Remove-PrintJob` sozinho às vezes não consegue apagar
+(fica em "Deleting, Printing" para sempre). Depois, `Get-PrintJob
+-PrinterName "Zebra"` deve voltar vazio e `JobCount` a 0.
+
+Vale suspeitar disso primeiro quando: a fila do app diz `impressa` sem
+erro, o agente está rodando, mas a impressora simplesmente não reage —
+`JobCount > 0` no PowerShell confirma antes de ir atrás de calibração,
+fita ou qualquer outra coisa.
+
 ### Etiquetas em branco / conteúdo cortado ou fora de posição
 
 Caso real de 19/09/2026 (loja 26): só o bloco preto da validade saía
