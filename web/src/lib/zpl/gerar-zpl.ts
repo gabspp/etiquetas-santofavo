@@ -163,7 +163,7 @@ export const FORMATO_50x40: FormatoEtiqueta = {
  * `FORMATO_50x30` ou `FORMATO_50x40` conforme o rolo de 50mm de largura.
  * O preview na tela lê o mesmo perfil, então acompanha sozinho.
  */
-export const FORMATO: FormatoEtiqueta = FORMATO_50x40;
+export const FORMATO: FormatoEtiqueta = FORMATO_60x40;
 
 /** Faixa livre à esquerda do bloco de validade, descontadas as margens. */
 export function conteudoLargura(formato: FormatoEtiqueta): number {

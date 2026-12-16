@@ -141,8 +141,8 @@ describe("gerarZPL", () => {
     expect(zpl).not.toContain("^ESPECIAL");
     expect(zpl).not.toContain("ESPECIAL~");
     // e o nome sai em caixa alta, distribuído nas linhas do formato
-    expect(zpl).toContain("^FDTRUFA ESPECIAL DE^FS");
-    expect(zpl).toContain("^FDMARACUJÁ^FS");
+    expect(zpl).toContain("^FDTRUFA ESPECIAL^FS");
+    expect(zpl).toContain("^FDDE MARACUJÁ^FS");
   });
 });
 
@@ -210,10 +210,10 @@ describe("comQuantidade", () => {
 });
 
 describe("formatos de etiqueta", () => {
-  it("o formato em uso é o rolo de 50 × 40 mm", () => {
-    expect(FORMATO).toBe(FORMATO_50x40);
+  it("o formato em uso é o rolo de 60 × 40 mm", () => {
+    expect(FORMATO).toBe(FORMATO_60x40);
     const zpl = gerarZPL(base);
-    expect(zpl).toContain("^PW400");
+    expect(zpl).toContain("^PW480");
     expect(zpl).toContain("^LL320");
   });
 
